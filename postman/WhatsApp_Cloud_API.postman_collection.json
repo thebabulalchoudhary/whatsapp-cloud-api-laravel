@@ -1,0 +1,219 @@
+{
+  "info": {
+    "name": "WhatsApp Business Cloud API (Laravel 12)",
+    "_postman_id": "a7c1d6b2-94a1-4c8d-b2d1-7b3d9d81a101",
+    "description": "Postman collection for testing the Meta WhatsApp Business Cloud API Laravel integration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "recipient_number",
+      "value": "919XXXXXXXXX",
+      "type": "string"
+    },
+    {
+      "key": "message_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "verify_token",
+      "value": "your_custom_verify_token",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Test API Configuration",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/config-status?verify=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "config-status"
+          ],
+          "query": [
+            {
+              "key": "verify",
+              "value": "1",
+              "description": "Set to 1 to verify credentials live against Meta Graph API"
+            }
+          ]
+        },
+        "description": "Checks masked local configuration status and optionally verifies credentials against Meta Graph API."
+      }
+    },
+    {
+      "name": "2. Send Text Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{recipient_number}}\",\n  \"message\": \"Hello! This is a WhatsApp API integration test.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/send-message",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "send-message"
+          ]
+        },
+        "description": "Sends a plain text WhatsApp message using Meta's official Cloud API."
+      }
+    },
+    {
+      "name": "3. Send Template Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{recipient_number}}\",\n  \"template_name\": \"hello_world\",\n  \"language_code\": \"en_US\",\n  \"parameters\": []\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/send-template",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "send-template"
+          ]
+        },
+        "description": "Sends an approved WhatsApp template message with optional dynamic body parameters."
+      }
+    },
+    {
+      "name": "4. Fetch Message History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/messages?per_page=15&page=1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "messages"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "15"
+            },
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "Fetches paginated incoming and outgoing WhatsApp messages with delivery statuses."
+      }
+    },
+    {
+      "name": "5. Fetch Individual Message",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/whatsapp/messages/{{message_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "whatsapp",
+            "messages",
+            "{{message_id}}"
+          ]
+        },
+        "description": "Fetches a single WhatsApp message record by local database ID."
+      }
+    },
+    {
+      "name": "6. Verify Webhook Subscription (Simulate Meta)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/webhook/whatsapp?hub.mode=subscribe&hub.verify_token={{verify_token}}&hub.challenge=1234567890",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "webhook",
+            "whatsapp"
+          ],
+          "query": [
+            {
+              "key": "hub.mode",
+              "value": "subscribe"
+            },
+            {
+              "key": "hub.verify_token",
+              "value": "{{verify_token}}"
+            },
+            {
+              "key": "hub.challenge",
+              "value": "1234567890"
+            }
+          ]
+        },
+        "description": "Simulates Meta's GET webhook verification challenge."
+      }
+    }
+  ]
+}
